@@ -49,7 +49,7 @@
   <div class="wrap">
     <div class="badges">
       <span class="badge">Zero-Frontrunning Frequent Batch Auctions</span>
-      <span class="badge ok">2 / 2 Exact on ergo-6.0.3.jar</span>
+      <span class="badge ok">2 / 2 Hardened on sigma-state 6.0.3 (0 AST Errors)</span>
       <span class="badge">Partial Fills &amp; Price-Improvement Refunds</span>
     </div>
     <h1>Ergo MEV-Shield — Sequential AMM Sandwich vs Uniform Batch Clearing</h1>
@@ -57,10 +57,10 @@
       Compare a classic sequential AMM (where an MEV bot front-runs Alice's swap and extracts her slippage) against Ergo Sigma v6's <code>BatchClearingEngine</code> + <code>UniformBatchOrder</code> where every trader clears at ONE uniform price!
     </p>
     <div class="metrics">
-      <div class="metric"><div class="k">4-Order Atomic Batch</div><div class="v">2,060 cost</div><div class="s">0.21% of 1M across all 5 boxes</div></div>
+      <div class="metric"><div class="k">4-Order Atomic Batch</div><div class="v">2,954 cost</div><div class="s">0.30% of 1M across all 5 boxes</div></div>
       <div class="metric"><div class="k">MEV Sandwich Profit</div><div class="v">0.000 ERG</div><div class="s">Mathematically impossible in batch</div></div>
       <div class="metric"><div class="k">Alice Surplus Refund</div><div class="v">+2.004 ERG</div><div class="s">Limit 0.10 → Cleared at 0.08!</div></div>
-      <div class="metric"><div class="k">Contract Sizes</div><div class="v">417 B / 933 B</div><div class="s">Engine / Order · 2/2 node parity</div></div>
+      <div class="metric"><div class="k">Contract Sizes</div><div class="v">591 B / 1,153 B</div><div class="s">Engine / Order · Worst box &le; 1,367 B</div></div>
     </div>
   </div>
 </header>
@@ -103,7 +103,7 @@ function sim(mode) {
   const v = document.getElementById('verdict');
   const l = document.getElementById('log');
   if (mode === 'batch') {
-    v.innerHTML = '<span class="pill pass">UNIFORM BATCH CLEARED @ 0.080 ERG/tok · TotalCost = 2,060 (0.21%) · MEV = 0.000 ERG</span>';
+    v.innerHTML = '<span class="pill pass">UNIFORM BATCH CLEARED @ 0.080 ERG/tok · TotalCost = 2,954 (0.30%) · MEV = 0.000 ERG</span>';
     l.textContent =
       'OUTPUTS(0) BatchClearingEngine: clearPrice = 0.080 ERG/tok, feeBps = 20 (0.20%), batchId = 1\n' +
       '  Alice (BUY  <= 0.100): gets 100 tok + 2.004 ERG automatic price-improvement refund!\n' +

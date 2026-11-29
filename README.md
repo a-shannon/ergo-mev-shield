@@ -19,12 +19,12 @@ In Ergo's eUTXO model, **`BatchClearingEngine` + `UniformBatchOrder`** clear an 
 
 ## Two Plain-Purpose Contracts
 
-| Contract | Plain Role | ErgoTree Size | Measured Sigma v6 Block Cost |
+| Contract | Plain Role | ErgoTree / Worst `ErgoBox` | Measured Sigma v6 Block Cost |
 | :--- | :--- | ---: | ---: |
-| **`BatchClearingEngine`** | Singleton clearing anchor (`engineNftId`) publishing one uniform `clearingPrice` and bounded `feeBps <= maxFeeBps` (`<= 0.30%`) across a 2-sided batch (`>= 1 BUY` and `>= 1 SELL`). | **417 B** | **2,060** (`0.21%` of 1M) combined across 1 engine + 4 concurrent limit orders (2 buys + 2 sells + partial fill!) |
-| **`UniformBatchOrder`** | Limit BUY (`side = 0`) or Limit SELL (`side = 1`) order box for `assetId`. Enforces `clearPrice <= limitPrice` (buy) or `clearPrice >= limitPrice` (sell), returns surplus ERG or partial-fill residual, supports 0-sig expiry refund and unilateral `proveDlog` cancel. | **933 B** | **127** (`0.01%`, 0 sigs) Expiry refund<br>**487** (`0.05%`) Owner unilateral cancel |
+| **`BatchClearingEngine`** | Singleton clearing anchor (`engineNftId`) publishing one uniform bounded `clearingPrice <= 1e17` and `feeBps <= maxFeeBps` (`<= 0.30%`) across a 2-sided batch (`>= 1 BUY` and `>= 1 SELL`), with counter overflow guards and application-level rent freshness. | **591 B / 712 B** | **2,954** (`0.30%` of 1M) combined across 1 engine + 4 concurrent limit orders (2 buys + 2 sells + partial fill!) |
+| **`UniformBatchOrder`** | Limit BUY (`side = 0`) or Limit SELL (`side = 1`) order box for `assetId`. Strictly enforces `HEIGHT < expiryHeight` (blocking expired zombie fills), `BigInt` price/fee math, clean partial-fill residuals (blocking 0-token dead traps & dust injection), 0-sig expiry refund, and non-identity `proveDlog` cancel. | **1,153 B / 1,367 B** | **291** (`0.03%`, 0 sigs) Expiry refund<br>**655** (`0.07%`) Owner unilateral cancel |
 
-> **Reference Node Parity:** Both contracts are verified **2/2 byte-for-byte identical** against the official Ergo v6 reference node (`ergo-6.0.3.jar` `/script/p2sAddress` `treeVersion = 3` and `/script/addressToTree`).
+> **Verification:** Both contracts pass **`3/3`** `sigma-state 6.0.3` suites (`0 ERROR` on `ErgoTreeAstAnalyzer`, worst-case `ErgoBox <= 4,096 B`) and support `sbt "run node-parity <url>"` against an Ergo v6 node.
 
 ---
 
